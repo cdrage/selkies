@@ -1,0 +1,155 @@
+@import url('https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&display=swap');
+:root { color-scheme: dark; }
+html { -webkit-text-size-adjust: 100%; }
+html, body, #app { width: 100%; height: 100%; margin: 0; padding: 0; }
+body {
+  background: linear-gradient(135deg, #0d1117 0%, #0e1318 50%, #0d1117 100%);
+  color: #e6edf3;
+  /* Monospace across the app for an 8-bit feel; include emoji fallbacks */
+  font-family: "Quantico", sans-serif;
+  /* 8-bit crisp rendering */
+  text-rendering: optimizeSpeed;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(circle at 20% 20%, rgba(74, 158, 255, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(74, 158, 255, 0.02) 0%, transparent 50%),
+    radial-gradient(circle at 40% 70%, rgba(74, 158, 255, 0.02) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '10110100101110010110100101011001';
+  position: fixed;
+  top: 5%;
+  right: 3%;
+  font-family: 'Courier New', monospace;
+  font-size: 8px;
+  color: rgba(74, 158, 255, 0.06);
+  letter-spacing: 2px;
+  line-height: 1.8;
+  word-break: break-all;
+  width: 40px;
+  opacity: 0.5;
+  animation: matrixFloat 15s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes matrixFloat {
+  0% { 
+    transform: translateY(0px);
+    opacity: 0;
+  }
+  10% { 
+    opacity: 0.5;
+  }
+  90% { 
+    opacity: 0.2;
+  }
+  100% { 
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}
+.stage { width: 100%; height: 100%; display: grid; place-items: center; overflow: hidden; position: relative; z-index: 1; }
+/* Let JS control size to preserve aspect ratio without distortion */
+canvas { image-rendering: pixelated; image-rendering: crisp-edges; background: #0b0f14; }
+/* 8-bit styled badge attached to the screen */
+.selkies-badge { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 10px; border-radius: 2px; background: #0c1016; border: 2px solid #2b313c; box-shadow: inset 0 0 0 2px #0b0f14, 0 0 0 2px rgba(255,255,255,0.06); font-family: "Quantico", sans-serif; font-weight: 800; letter-spacing: 0.3px; color: #e6edf3; text-shadow: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; image-rendering: pixelated; }
+.selkies-badge .label { opacity: 0.8; font-size: 12px; }
+.selkies-badge .value { font-size: 14px; padding: 1px 6px; border-radius: 3px; background: #141a21; border: 1px solid rgba(255,255,255,0.08); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35); }
+
+/* Leaderboard panel below the badge */
+.leaderboard { position: fixed; top: calc(72px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); min-width: 160px; padding: 8px 10px; border-radius: 2px; background: rgba(12,16,22,0.9); border: 2px solid #2b313c; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05); font-family: "Quantico", sans-serif; color: #e6edf3; text-shadow: none; z-index: 11; image-rendering: pixelated; }
+.leaderboard .title { font-weight: 800; font-size: 12px; opacity: 0.85; margin-bottom: 6px; letter-spacing: 0.4px; display: flex; justify-content: space-between; align-items: center; }
+.leaderboard .toggle-btn { width: 20px; height: 20px; border-radius: 0px; border: 2px solid #2b313c; background: rgba(20,26,33,0.9); color: #e6edf3; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; margin-left: 8px; image-rendering: pixelated; }
+.leaderboard .toggle-btn:hover { background: rgba(35,43,54,0.9); }
+.leaderboard .toggle-btn:active { transform: translateY(1px); }
+.leaderboard .entry { display: grid; grid-template-columns: 18px 28px 1fr auto; gap: 6px; align-items: center; font-size: 12px; padding: 2px 0; }
+.leaderboard .rank { opacity: 0.75; }
+.leaderboard .flag { font-size: 16px; line-height: 1; text-align: center; }
+.leaderboard .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.leaderboard .count { font-weight: 700; opacity: 0.9; }
+.leaderboard .empty { font-size: 12px; opacity: 0.7; padding: 4px 0; }
+
+/* Full-width announcement banner */
+.announcement-banner {
+  position: fixed;
+  top: calc(180px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 14px 20px;
+  font-weight: 900;
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: 0.3px;
+  color: #e6edf3;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+  /* glassy bar */
+  background: rgba(12,16,22,0.5);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+@media (max-width: 480px) {
+  .announcement-banner { font-size: 22px; padding: 10px 14px; }
+}
+
+/* (emoji UI removed) */
+.boot { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.boot { font-weight: 700; font-size: 18px; opacity: 0.98; padding: 14px 18px; border-radius: 12px; background: rgba(12,16,22,0.6); backdrop-filter: blur(10px) saturate(120%); -webkit-backdrop-filter: blur(10px) saturate(120%); border: 1px solid rgba(255,255,255,0.1); text-shadow: 0 1px 1px rgba(0,0,0,0.55); width: max-content; height: max-content; margin: auto; display: grid; gap: 10px; justify-items: center; }
+.spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.25); border-top-color: #ffffff; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.footer { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); left: calc(12px + env(safe-area-inset-left)); right: auto; font-size: 13px; opacity: 0.95; padding: 6px 10px; border-radius: 10px; background: rgba(12,16,22,0.45); backdrop-filter: blur(8px) saturate(120%); -webkit-backdrop-filter: blur(8px) saturate(120%); border: 1px solid rgba(255,255,255,0.08); font-weight: 600; text-shadow: 0 1px 1px rgba(0,0,0,0.5); color: inherit; text-decoration: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+
+/* Zoom controls (top-right) */
+.zoom-controls { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); display: inline-flex; gap: 4px; align-items: center; padding: 4px; border-radius: 2px; background: rgba(12,16,22,0.9); border: 2px solid #2b313c; font-weight: 800; z-index: 11; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; image-rendering: pixelated; }
+.zoom-controls .zbtn { width: 32px; height: 32px; border-radius: 0px; border: 2px solid #2b313c; background: rgba(20,26,33,0.9); color: #e6edf3; font-size: 16px; font-weight: 800; display: grid; place-items: center; cursor: pointer; font-family: inherit; image-rendering: pixelated; }
+.zoom-controls .zbtn:active { background: rgba(35,43,54,0.85); transform: translateY(1px); }
+.zoom-controls .zlevel { min-width: 48px; text-align: center; font-size: 13px; opacity: 0.9; }
+
+/* On-screen controls */
+.controls { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); right: calc(16px + env(safe-area-inset-right)); left: auto; display: flex; align-items: center; gap: 16px; z-index: 10; user-select: none; -webkit-user-select: none; touch-action: none; }
+.auto-controls { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); left: calc(16px + env(safe-area-inset-left)); display: inline-flex; align-items: center; gap: 10px; z-index: 1100; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.auto-controls .abtn { min-width: 72px; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(20,26,33,0.65); color: #e6edf3; font-size: 14px; font-weight: 800; display: grid; place-items: center; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05); font-family: inherit; }
+.auto-controls .abtn:active { background: rgba(35,43,54,0.85); transform: translateY(1px); }
+.auto-controls .abtn.active { background: rgba(36, 52, 84, 0.85); border-color: rgba(104, 153, 230, 0.35); box-shadow: 0 6px 18px rgba(66, 86, 177, 0.2), inset 0 0 0 1px rgba(255,255,255,0.06); }
+
+/* Quick emoji open button (desktop only) */
+/* (emoji quick button removed) */
+.dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 4px; padding: 8px; border-radius: 2px; background: rgba(12,16,22,0.9); border: 2px solid #2b313c; image-rendering: pixelated; }
+.dpad .btn { width: 56px; height: 56px; border-radius: 2px; border: 2px solid #2b313c; background: rgba(20,26,33,0.9); color: #e6edf3; font-size: 18px; font-weight: 800; display: grid; place-items: center; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; font-family: inherit; image-rendering: pixelated; }
+.dpad .btn:focus, .zoom-controls .zbtn:focus { outline: none; }
+.dpad .btn:active { background: rgba(35,43,54,0.85); transform: translateY(1px); }
+.dpad .btn.blank { visibility: hidden; pointer-events: none; }
+.dpad .btn.heart { font-size: 18px; background: rgba(220, 40, 80, 0.95); color: #fff; box-shadow: 0 6px 20px rgba(220, 40, 80, 0.28), inset 0 0 0 1px rgba(255,255,255,0.08); }
+
+@media (max-width: 480px) {
+  .dpad { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); gap: 8px; }
+  .dpad .btn { width: 48px; height: 48px; font-size: 20px; }
+  .zoom-controls .zbtn { width: 34px; height: 34px; font-size: 18px; }
+  .zoom-controls .zlevel { font-size: 12px; min-width: 44px; }
+}
+
+@media (pointer: fine) and (min-width: 800px) {
+  /* Slightly dim controls on desktop to reduce distraction */
+  .dpad { background: rgba(12,16,22,0.35); }
+  .dpad .btn { background: rgba(20,26,33,0.5); }
+}
